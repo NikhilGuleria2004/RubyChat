@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'bundler/setup'
+
+# On Windows consoles the active codepage defaults to something other
+# than UTF-8, which would mangle the box-drawing characters and arrows
+# the UI renders. Switching to codepage 65001 (UTF-8) up front and
+# forcing UTF-8 external encoding makes output correct on Windows
+# Terminal / modern conhost as well as any Unix terminal.
+if Gem.win_platform?
+  begin
+    system('chcp 65001 > NUL')
+  rescue StandardError
+    nil
+  end
+end
+
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+$stdout.set_encoding('UTF-8')
+$stdin.set_encoding('UTF-8')
+
+require_relative '../lib/app'
+
+begin
+  App.new.run
+rescue Interrupt
+  puts "\nGoodbye!"
+  exit 0
+rescue StandardError => e
+  warn "Fatal error: #{e.message}"
+  warn e.backtrace&.first(10)
+  exit 1
+end

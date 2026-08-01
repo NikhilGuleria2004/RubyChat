@@ -1,0 +1,12 @@
+source 'https://rubygems.org'
+
+ruby '>= 3.4.0'
+
+gem 'json', '~> 2.7'
+gem 'base64', '~> 0.2'  # unbundled from Ruby's default gems as of 3.4 -- needed by network/websocket.rb
+gem 'fiddle'            # no longer a default gem since Ruby 4.0 -- needed by termkit/curses_compat.rb for the Windows Console API
+
+group :development do
+  gem 'rspec', '~> 3.13'
+  gem 'rubocop', '~> 1.65', require: false
+end

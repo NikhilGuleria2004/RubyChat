@@ -1,0 +1,19 @@
+# frozen_string_literal: true
+
+source 'https://rubygems.org'
+
+ruby '>= 3.4.0'
+
+gem 'sinatra', '~> 4.1'          # REST API (auth, contacts, search, friend requests)
+gem 'rack', '~> 3.1'
+gem 'puma', '~> 6.4'             # threaded Rack server; supports rack.hijack for websockets
+gem 'sequel', '~> 5.87'          # lightweight ORM over SQLite
+gem 'sqlite3', '~> 2.1'          # embedded persistence, zero external services (precompiled on Windows too)
+gem 'bcrypt', '~> 3.1'           # password hashing (precompiled on Windows too)
+gem 'json', '~> 2.7'
+
+group :development do
+  gem 'rspec', '~> 3.13'
+  gem 'rubocop', '~> 1.65', require: false
+  gem 'rack-test', '~> 2.1'
+end

@@ -1,0 +1,31 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Boots the chat backend with Puma in single-mode (threaded, no fork),
+# which supports the Rack full-hijack the websocket endpoint needs and
+# runs unmodified on Windows, Linux, and macOS -- unlike Falcon/Async,
+# which depend on a Unix-only reactor and worker forking.
+require 'bundler/setup'
+require 'rack'
+require 'puma'
+require 'puma/configuration'
+require 'puma/launcher'
+
+root = File.expand_path('..', __dir__)
+Dir.chdir(root)
+
+bind = ARGV[0] || ENV['CHAT_SERVER_BIND'] || 'tcp://0.0.0.0:4000'
+
+app, = Rack::Builder.parse_file(File.join(root, 'config.ru'))
+
+config = Puma::Configuration.new do |c|
+  c.bind(bind)
+  c.app(app)
+  c.threads(1, 8)
+  # Single worker process: `workers` (cluster mode) requires Process.fork,
+  # which doesn't exist on Windows. Threaded single-process mode works
+  # identically on every platform and is plenty for this app's scale.
+end
+
+puts "Starting Ruby Chat server on #{bind} (Ctrl+C to stop)"
+Puma::Launcher.new(config).run
